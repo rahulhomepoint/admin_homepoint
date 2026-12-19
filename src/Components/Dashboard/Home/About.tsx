@@ -1,16 +1,11 @@
 import React, { useState, useEffect } from "react";
-import {
-  Button,
-  Label,
-  Textarea,
-  FileInput,
-  Spinner,
-  Card,
-} from "flowbite-react";
+import { Button, Label, Textarea, FileInput, Card } from "flowbite-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "../../../API/config";
+import PageLoader from "../../Common/PageLoader";
+import ErrorState from "../../Common/ErrorState";
 
 interface AboutData {
   _id: string;
@@ -34,6 +29,8 @@ export const About = () => {
     isLoading: isAboutLoading,
     isError: isAboutError,
     error: aboutError,
+    refetch: refetchAbout,
+    isFetching: isAboutFetching,
   } = useQuery<AboutData | AboutData[], Error>({
     queryKey: ["homeabout"],
     queryFn: async () => {
@@ -149,11 +146,7 @@ export const About = () => {
   };
 
   if (isAboutLoading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Spinner size="xl" />
-      </div>
-    );
+    return <PageLoader label="Loading about section..." />;
   }
 
   if (isAboutError) {
@@ -214,9 +207,12 @@ export const About = () => {
     }
     // Otherwise, show the error
     return (
-      <div className="text-center text-red-500">
-        Error: {aboutError.message}
-      </div>
+      <ErrorState
+        title="Couldn't load about section"
+        error={aboutError}
+        onRetry={() => refetchAbout()}
+        retrying={isAboutFetching}
+      />
     );
   }
 

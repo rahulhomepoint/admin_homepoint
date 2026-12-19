@@ -1,10 +1,11 @@
 import axios from "axios";
 import { toast } from "react-toastify";
+import { API_URL } from "../config";
 
 export const loginAPI = async (email: any, password: any) => {
   try {
     console.log("Sending login data:", email, password);
-    const response = await axios.post(`${import.meta.env.VITE_API_URL}/login`, {
+    const response = await axios.post(`${API_URL}/login`, {
       email,
       password,
     });
@@ -29,7 +30,7 @@ export const loginAPI = async (email: any, password: any) => {
 export const forgetPasswordRequest = async (email: any) => {
   try {
     const response = await axios.post(
-      `${import.meta.env.VITE_API_URL}/request-password-reset`,
+      `${API_URL}/request-password-reset`,
       {
         email,
       },
@@ -56,7 +57,7 @@ export const resetPasswordOtp = async (
 ) => {
   try {
     const response = await axios.post(
-      `${import.meta.env.VITE_API_URL}/reset-password-otp`,
+      `${API_URL}/reset-password-otp`,
       {
         email,
         otp,

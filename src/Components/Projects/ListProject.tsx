@@ -3,9 +3,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, Modal, ModalHeader, ModalBody, Button } from "flowbite-react";
 import { MdDeleteForever } from "react-icons/md";
 import { Link } from "react-router";
+import { API_URL } from "../../API/config";
+import PageLoader from "../Common/PageLoader";
+import ErrorState from "../Common/ErrorState";
+import { getErrorMessage } from "../Common/errorMessage";
 
 const fetchProjects = async () => {
-  const res = await fetch("http://localhost:3000/projects");
+  const res = await fetch(`${API_URL}/projects`);
   if (!res.ok) throw new Error("Failed to fetch projects");
   return res.json();
 };
@@ -13,17 +17,19 @@ const fetchProjects = async () => {
 // Define the Project type based on the API response
 interface Project {
   _id: string;
-  project_name: string;
-  fresh_project: boolean;
-  hero: {
-    hero_images: string[];
+  project?: { project_name?: string; project_logo?: string[] };
+  project_name?: string;
+  project_url?: string;
+  fresh_project?: boolean;
+  hero?: {
+    hero_images?: string[] | null;
   };
-  zones: { title: string }[];
+  zones?: { title: string }[];
 }
 
 export const ListProject = () => {
   const queryClient = useQueryClient();
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ["projects"],
     queryFn: fetchProjects,
   });
@@ -35,8 +41,16 @@ export const ListProject = () => {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleteSuccess, setDeleteSuccess] = useState(false);
 
-  if (isLoading) return <div>Loading projects...</div>;
-  if (isError) return <div>Error: {(error as Error).message}</div>;
+  if (isLoading) return <PageLoader label="Loading projects..." />;
+  if (isError)
+    return (
+      <ErrorState
+        title="Couldn't load projects"
+        error={error}
+        onRetry={() => refetch()}
+        retrying={isFetching}
+      />
+    );
 
   // If the API returns an array of projects, adjust accordingly
   const projects: Project[] = Array.isArray(data)
@@ -64,7 +78,7 @@ export const ListProject = () => {
     setDeleting(true);
     setDeleteError(null);
     try {
-      const res = await fetch(`http://localhost:3000/projects/${deleteId}`, {
+      const res = await fetch(`${API_URL}/projects/${deleteId}`, {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("Failed to delete project");
@@ -74,7 +88,7 @@ export const ListProject = () => {
         closeDeleteModal();
       }, 1000);
     } catch (err) {
-      setDeleteError((err as Error).message);
+      setDeleteError(getErrorMessage(err));
     } finally {
       setDeleting(false);
     }
@@ -94,7 +108,7 @@ export const ListProject = () => {
           >
             <Card
               className="relative h-50 max-w-sm *:w-full *:!p-0"
-              imgSrc={project.hero.hero_images[0]}
+              imgSrc={project.hero?.hero_images?.[0] || undefined}
               horizontal
             >
               {/* Delete Button */}
@@ -111,10 +125,12 @@ export const ListProject = () => {
               </button>
               <div className="mx-3 h-full w-full py-2 text-gray-600">
                 <h5 className="text-2xl tracking-tight text-gray-900 dark:text-white">
-                  {project.project_name}
+                  {project.project?.project_name ||
+                    project.project_name ||
+                    "Untitled project"}
                 </h5>
                 <h5 className="mt-2 text-sm font-semibold">
-                  Zone : {project.zones[0]?.title || "Null"}
+                  Zone : {project.zones?.[0]?.title || "Null"}
                 </h5>
               </div>
               {!project.fresh_project ? (

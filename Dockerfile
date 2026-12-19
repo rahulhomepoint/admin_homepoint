@@ -13,9 +13,14 @@ FROM node:22-alpine AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# .env / .env.production in the build context are read by Vite at build time
+# Vite bakes VITE_* values into the bundle at build time. .env is not in git,
+# so on Dokploy set these under "Build-time Arguments" (Docker build args).
+ARG VITE_API_URL
+ARG VITE_PUBLIC_POSTHOG_KEY
+ARG VITE_PUBLIC_POSTHOG_HOST
 # build:fast skips the tsc type-check; run `npm run build` in CI for full checks
-RUN npm run build:fast
+RUN test -n "$VITE_API_URL" || { echo "VITE_API_URL build arg is required"; exit 1; }; \
+    npm run build:fast
 
 # ---------- runtime ----------
 FROM nginx:1.27-alpine AS runtime

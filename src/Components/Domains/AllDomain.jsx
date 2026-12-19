@@ -1,5 +1,7 @@
 import { Badge } from "flowbite-react";
 import React, { useEffect, useState } from "react";
+import { API_URL } from "../../API/config";
+import ErrorState from "../Common/ErrorState";
 
 const statusColors = {
   EXPIRED: "failure",
@@ -23,17 +25,23 @@ export default function AllDomain() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetch("http://localhost:3000/domains")
-      .then((res) => res.json())
-      .then((data) => {
+  const loadDomains = () => {
+    setLoading(true);
+    setError(null);
+    fetch(`${API_URL}/domains`)
+      .then(async (res) => {
+        const data = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(data?.error || "Failed to fetch domains");
+        if (!Array.isArray(data))
+          throw new Error("Unexpected domains response");
         setDomains(data);
-        setLoading(false);
       })
-      .catch(() => {
-        setError("Failed to fetch domains");
-        setLoading(false);
-      });
+      .catch((err) => setError(err))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadDomains();
   }, []);
 
   // Get all unique keys from the domains array for table headers, filter out securityLock, whoisPrivacy, notLocal, and created date
@@ -107,7 +115,15 @@ export default function AllDomain() {
               </div>
             </div>
           )}
-          {error && <div className="text-center text-red-500">{error}</div>}
+          {error && (
+            <ErrorState
+              variant="inline"
+              title="Couldn't load domains"
+              error={error}
+              onRetry={loadDomains}
+              retrying={loading}
+            />
+          )}
           {!loading && !error && (
             <div className="h-[75vh] overflow-x-auto sm:overflow-auto">
               <table className="min-w-full divide-y divide-gray-200 text-xs sm:text-sm md:text-base">

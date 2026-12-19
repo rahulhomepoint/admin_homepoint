@@ -26,6 +26,8 @@ import { BsFillPencilFill } from "react-icons/bs";
 import { HiTrash } from "react-icons/hi";
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import { toast } from "react-toastify";
+import PageLoader from "../../Common/PageLoader";
+import ErrorState from "../../Common/ErrorState";
 
 export const UserList = () => {
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -38,6 +40,8 @@ export const UserList = () => {
     isLoading,
     isError,
     error,
+    refetch,
+    isFetching,
   } = useRQ<User[], Error>({
     queryKey: ["users"],
     queryFn: usersApi.getUsers,
@@ -178,13 +182,15 @@ export const UserList = () => {
     <div className="p-4">
       <h3 className="mb-4 text-center text-xl font-semibold">User List</h3>
       {isLoading ? (
-        <div className="flex justify-center">
-          <Spinner />
-        </div>
+        <PageLoader variant="inline" label="Loading users..." />
       ) : isError ? (
-        <div className="text-center text-red-600">
-          {error?.message || "Failed to load users."}
-        </div>
+        <ErrorState
+          variant="inline"
+          title="Couldn't load users"
+          error={error}
+          onRetry={() => refetch()}
+          retrying={isFetching}
+        />
       ) : users && users.length > 0 ? (
         <Table hoverable className="min-w-full">
           <TableHead>

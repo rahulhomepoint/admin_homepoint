@@ -4,6 +4,8 @@ import { Button, Card, Label, FileInput, Spinner } from "flowbite-react";
 import { HiCheck, HiExclamation, HiTrash, HiPencil } from "react-icons/hi";
 import { associateDeveloperApi } from "../../../API/AssociateDeveloper/AssociateDeveloper.api.js";
 import { toast } from "react-toastify";
+import PageLoader from "../../Common/PageLoader";
+import ErrorState from "../../Common/ErrorState";
 
 const AssociateDevelopers = () => {
   const [selectedImages, setSelectedImages] = useState([]);
@@ -11,7 +13,14 @@ const AssociateDevelopers = () => {
   const queryClient = useQueryClient();
 
   // Fetch all associate developers
-  const { data: developers, isLoading: isListLoading } = useQuery({
+  const {
+    data: developers,
+    isLoading: isListLoading,
+    isError: isListError,
+    error: listError,
+    refetch: refetchList,
+    isFetching: isListFetching,
+  } = useQuery({
     queryKey: ["associateDevelopers"],
     queryFn: associateDeveloperApi.getAssociateDevelopers,
   });
@@ -220,9 +229,15 @@ const AssociateDevelopers = () => {
       <div className="mt-8">
         <h3 className="mb-2 text-lg font-semibold">All Associate Developers</h3>
         {isListLoading ? (
-          <div className="flex items-center gap-2 text-gray-500">
-            <Spinner size="sm" /> Loading developers...
-          </div>
+          <PageLoader variant="inline" label="Loading developers..." />
+        ) : isListError ? (
+          <ErrorState
+            variant="inline"
+            title="Couldn't load associate developers"
+            error={listError}
+            onRetry={() => refetchList()}
+            retrying={isListFetching}
+          />
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             {(Array.isArray(developers?.data) ? developers.data : developers)

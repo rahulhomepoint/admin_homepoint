@@ -26,6 +26,7 @@ import {
 import { useMutation, UseMutationResult } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { MdDelete } from "react-icons/md";
+import { API_URL } from "../../API/config";
 
 // Types for the entire form
 interface ProjectFormValues {
@@ -131,7 +132,7 @@ const submitProject = async (
   groupedData: Record<string, unknown>,
 ): Promise<unknown> => {
   const payload = await transformImagesToBase64(groupedData);
-  const response = await fetch("http://localhost:3000/projects", {
+  const response = await fetch(`${API_URL}/projects`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),

@@ -23,7 +23,8 @@ import Dashboard from "./Dashboard/Dashboard";
 // @ts-ignore
 import AllDomain from "./Domains/AllDomain.jsx";
 import Hero from "./Dashboard/Home/Hero";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import ErrorBoundary from "./Common/ErrorBoundary";
 import NavbarTab from "./Navbar";
 import { useState } from "react";
 import { FiMonitor } from "react-icons/fi";
@@ -42,6 +43,7 @@ import { AddUser } from "./Dashboard/User/AddUser.js";
 import { MasterData } from "./Dashboard/MasterData.js";
 
 export default function Slidebar() {
+  const location = useLocation();
   const [Drawer, setDrawer] = useState(false);
 
   const changeDrawer = () => {
@@ -122,27 +124,29 @@ export default function Slidebar() {
           </SidebarItems>
         </Sidebar>
         <div className="flex-1">
-          <Routes>
-            <Route path="" element={<Navigate to="home" replace />} />
-            <Route path="home" element={<Dashboard />} />
-            <Route path="hero" element={<Hero />} />
-            <Route path="domain-list" element={<AllDomain />} />
-            <Route path="add-project" element={<AddProject />} />
-            <Route path="lists" element={<ListProject />} />
-            <Route path="sign-out" element={<SignOut />} />
-            <Route path="zones" element={<Zones />} />
-            <Route path="about" element={<About />} />
-            <Route path="banklist" element={<PaymentList />} />
-            <Route path="reviews" element={<Reviews />} />
-            <Route path="userlist" element={<UserList />} />
-            <Route path="add-user" element={<AddUser />} />
-            <Route path="master-data" element={<MasterData />} />
-            <Route
-              path="associate-developers"
-              element={<Associate_Developers />}
-            />
-            {/* Add more routes/components as needed for other sidebar links */}
-          </Routes>
+          <ErrorBoundary key={location.pathname}>
+            <Routes>
+              <Route path="" element={<Navigate to="home" replace />} />
+              <Route path="home" element={<Dashboard />} />
+              <Route path="hero" element={<Hero />} />
+              <Route path="domain-list" element={<AllDomain />} />
+              <Route path="add-project" element={<AddProject />} />
+              <Route path="lists" element={<ListProject />} />
+              <Route path="sign-out" element={<SignOut />} />
+              <Route path="zones" element={<Zones />} />
+              <Route path="about" element={<About />} />
+              <Route path="banklist" element={<PaymentList />} />
+              <Route path="reviews" element={<Reviews />} />
+              <Route path="userlist" element={<UserList />} />
+              <Route path="add-user" element={<AddUser />} />
+              <Route path="master-data" element={<MasterData />} />
+              <Route
+                path="associate-developers"
+                element={<Associate_Developers />}
+              />
+              {/* Add more routes/components as needed for other sidebar links */}
+            </Routes>
+          </ErrorBoundary>
         </div>
       </div>
     </>

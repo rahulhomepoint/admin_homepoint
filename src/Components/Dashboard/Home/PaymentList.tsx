@@ -5,6 +5,8 @@ import { HiTrash } from "react-icons/hi";
 // @ts-expect-error: No type declaration for JS module
 import paymentListApi from "../../../API/PaymentList.api";
 import { toast } from "react-toastify";
+import PageLoader from "../../Common/PageLoader";
+import ErrorState from "../../Common/ErrorState";
 
 // Type for a payment entry
 interface PaymentEntry {
@@ -22,7 +24,14 @@ const PaymentList = () => {
   const queryClient = useQueryClient();
 
   // Fetch all payment entries
-  const { data: paymentLists, isLoading: isListLoading } = useQuery({
+  const {
+    data: paymentLists,
+    isLoading: isListLoading,
+    isError: isListError,
+    error: listError,
+    refetch: refetchList,
+    isFetching: isListFetching,
+  } = useQuery({
     queryKey: ["paymentLists"],
     queryFn: () =>
       paymentListApi
@@ -230,9 +239,15 @@ const PaymentList = () => {
       <div className="mt-8">
         <h3 className="mb-2 text-lg font-semibold">All Payment Entries</h3>
         {isListLoading ? (
-          <div className="flex items-center gap-2 text-gray-500">
-            <Spinner size="sm" /> Loading payments...
-          </div>
+          <PageLoader variant="inline" label="Loading payments..." />
+        ) : isListError ? (
+          <ErrorState
+            variant="inline"
+            title="Couldn't load payment entries"
+            error={listError}
+            onRetry={() => refetchList()}
+            retrying={isListFetching}
+          />
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             {(Array.isArray(paymentLists)

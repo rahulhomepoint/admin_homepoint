@@ -10,13 +10,14 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { API_URL } from "../../API/config";
 
 // Custom hook to fetch active domains count
 function useActiveDomainsCount() {
   return useQuery({
     queryKey: ["active-domains-count"],
     queryFn: async () => {
-      const res = await fetch("http://localhost:3000/domains/active-count");
+      const res = await fetch(`${API_URL}/domains/active-count`);
       if (!res.ok) throw new Error("Failed to fetch active domains count");
       const data = await res.json();
       // Expecting { count: number } or similar
@@ -31,7 +32,7 @@ function useExpiredDomainsCount() {
   return useQuery({
     queryKey: ["expired-domains-count"],
     queryFn: async () => {
-      const res = await fetch("http://localhost:3000/domains/expired-count");
+      const res = await fetch(`${API_URL}/domains/expired-count`);
       if (!res.ok) throw new Error("Failed to fetch expired domains count");
       const data = await res.json();
       return data.count ?? data.value ?? data;
@@ -45,7 +46,7 @@ function useProjectsCount() {
   return useQuery({
     queryKey: ["projects-count"],
     queryFn: async () => {
-      const res = await fetch("http://localhost:3000/projects-count");
+      const res = await fetch(`${API_URL}/projects-count`);
       if (!res.ok) throw new Error("Failed to fetch projects count");
       const data = await res.json();
       return data.count ?? data.value ?? data;
@@ -59,7 +60,7 @@ function useUsersCount() {
   return useQuery({
     queryKey: ["users-count"],
     queryFn: async () => {
-      const res = await fetch("http://localhost:3000/users-count");
+      const res = await fetch(`${API_URL}/users-count`);
       if (!res.ok) throw new Error("Failed to fetch users count");
       const data = await res.json();
       return data.count ?? data.value ?? data;

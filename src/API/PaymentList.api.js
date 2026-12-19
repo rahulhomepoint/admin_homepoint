@@ -1,4 +1,5 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+import { API_URL } from "./config";
+const API_BASE_URL = API_URL;
 
 const apiService = {
   async request(endpoint, options = {}) {
@@ -15,8 +16,10 @@ const apiService = {
     try {
       const response = await fetch(url, config);
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Something went wrong");
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+          errorData.message || `Request failed (${response.status})`,
+        );
       }
       return response.json();
     } catch (error) {

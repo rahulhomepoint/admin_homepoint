@@ -1,14 +1,9 @@
 import React, { useState, useEffect } from "react";
-import {
-  Button,
-  Label,
-  TextInput,
-  FileInput,
-  Spinner,
-  Alert,
-} from "flowbite-react";
+import { Button, Label, TextInput, FileInput } from "flowbite-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { masterApi, Master } from "../../API/Master.api";
+import PageLoader from "../Common/PageLoader";
+import ErrorState from "../Common/ErrorState";
 
 export const MasterData = () => {
   const queryClient = useQueryClient();
@@ -46,6 +41,8 @@ export const MasterData = () => {
     isLoading: isMasterLoading,
     isError: isMasterError,
     error: masterError,
+    refetch: refetchMaster,
+    isFetching: isMasterFetching,
   } = useQuery<Master | null, Error>({
     queryKey: ["master"],
     queryFn: masterApi.getMaster,
@@ -179,14 +176,16 @@ export const MasterData = () => {
       <form className="flex flex-col" onSubmit={handleSubmit}>
         <div className="scrollbar-thin scrollbar-thumb-rounded scrollbar-thumb-gray-400 scrollbar-track-gray-100 flex h-[500px] flex-col gap-4 overflow-x-hidden overflow-y-auto pr-2">
           {isMasterLoading && (
-            <div className="flex h-32 items-center justify-center">
-              <Spinner />
-            </div>
+            <PageLoader variant="inline" label="Loading master data..." />
           )}
           {isMasterError && (
-            <Alert color="failure">
-              {(masterError as Error)?.message || "Failed to load data"}
-            </Alert>
+            <ErrorState
+              variant="inline"
+              title="Couldn't load master data"
+              error={masterError}
+              onRetry={() => refetchMaster()}
+              retrying={isMasterFetching}
+            />
           )}
           <div>
             <Label htmlFor="logo">Logo</Label>

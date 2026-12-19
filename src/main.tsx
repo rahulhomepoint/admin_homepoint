@@ -5,10 +5,31 @@ import App from "./App.tsx";
 import "./index.css";
 import { BrowserRouter } from "react-router-dom";
 import { PostHogProvider } from "posthog-js/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  MutationCache,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+import { toast } from "react-toastify";
+import ErrorBoundary from "./Components/Common/ErrorBoundary";
+import { getErrorMessage } from "./Components/Common/errorMessage";
 
 // Create a client
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Fail fast so pages show an error state instead of spinning for long.
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+  mutationCache: new MutationCache({
+    // Fallback for mutations that don't handle their own errors.
+    onError: (error, _vars, _ctx, mutation) => {
+      if (!mutation.options.onError) toast.error(getErrorMessage(error));
+    },
+  }),
+});
 
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
@@ -24,7 +45,9 @@ createRoot(document.getElementById("root")!).render(
             debug: import.meta.env.MODE === "development",
           }}
         >
-          <App />
+          <ErrorBoundary>
+            <App />
+          </ErrorBoundary>
         </PostHogProvider>
       </QueryClientProvider>
     </StrictMode>

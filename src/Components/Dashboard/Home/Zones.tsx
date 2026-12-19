@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, Badge } from "flowbite-react";
 
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "../../../API/config";
+import PageLoader from "../../Common/PageLoader";
+import ErrorState from "../../Common/ErrorState";
 
 // Define the type for a zone
 interface Zone {
@@ -11,7 +13,7 @@ interface Zone {
 }
 
 export const Zones = () => {
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ["zones-launches"],
     queryFn: async () => {
       const res = await fetch(`${API_URL}/projects/zones-launches`);
@@ -21,8 +23,16 @@ export const Zones = () => {
     },
   });
 
-  if (isLoading) return <div>Loading zones...</div>;
-  if (isError) return <div>Error: {(error as Error).message}</div>;
+  if (isLoading) return <PageLoader label="Loading zones..." />;
+  if (isError)
+    return (
+      <ErrorState
+        title="Couldn't load zones"
+        error={error}
+        onRetry={() => refetch()}
+        retrying={isFetching}
+      />
+    );
 
   // The response is expected to be an array as described
   const launches = Array.isArray(data) ? data : [];
@@ -33,7 +43,7 @@ export const Zones = () => {
       {launches.length === 0 && <div>No zones found.</div>}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {launches.map((launch) =>
-          launch.zones.map((zone: Zone, idx: number) => (
+          (launch.zones ?? []).map((zone: Zone, idx: number) => (
             <Card
               key={launch._id + idx}
               className="w-full max-w-sm"

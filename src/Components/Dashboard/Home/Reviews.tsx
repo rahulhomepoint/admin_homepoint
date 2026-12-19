@@ -4,7 +4,6 @@ import {
   TextInput,
   Textarea,
   Button,
-  Spinner,
   FileInput,
   Table,
   Modal,
@@ -21,6 +20,8 @@ import { reviewsApi, Review } from "../../../API/Reviews.api";
 import { BsFillPencilFill } from "react-icons/bs";
 import { HiTrash } from "react-icons/hi";
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import PageLoader from "../../Common/PageLoader";
+import ErrorState from "../../Common/ErrorState";
 
 interface ReviewFormState {
   name: string;
@@ -47,6 +48,8 @@ export const Reviews = () => {
     isLoading,
     isError,
     error,
+    refetch,
+    isFetching,
   } = useQuery<Review[], Error>({
     queryKey: ["reviews"],
     queryFn: reviewsApi.getReviews,
@@ -225,13 +228,15 @@ export const Reviews = () => {
             Reviews List
           </h3>
           {isLoading ? (
-            <div className="flex justify-center">
-              <Spinner />
-            </div>
+            <PageLoader variant="inline" label="Loading reviews..." />
           ) : isError ? (
-            <div className="text-center text-red-600">
-              {error?.message || "Failed to load reviews."}
-            </div>
+            <ErrorState
+              variant="inline"
+              title="Couldn't load reviews"
+              error={error}
+              onRetry={() => refetch()}
+              retrying={isFetching}
+            />
           ) : reviews && reviews.length > 0 ? (
             <Table hoverable className="min-w-full">
               <TableHead>

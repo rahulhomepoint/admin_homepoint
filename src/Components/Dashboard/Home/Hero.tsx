@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Button, Label, TextInput, FileInput, Spinner } from "flowbite-react";
+import { Button, Label, TextInput, FileInput } from "flowbite-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "../../../API/config";
+import PageLoader from "../../Common/PageLoader";
+import ErrorState from "../../Common/ErrorState";
 
 export default function Hero() {
   const [form, setForm] = useState({
@@ -28,6 +30,8 @@ export default function Hero() {
     isLoading: isHeroLoading,
     isError: isHeroError,
     error: heroError,
+    refetch: refetchHero,
+    isFetching: isHeroFetching,
   } = useQuery({
     queryKey: ["homehero"],
     queryFn: async () => {
@@ -200,18 +204,16 @@ export default function Hero() {
   };
 
   if (isHeroLoading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Spinner size="xl" />
-      </div>
-    );
+    return <PageLoader label="Loading hero section..." />;
   }
   if (isHeroError) {
     return (
-      <div className="mt-8 text-center text-red-500">
-        Error:{" "}
-        {heroError instanceof Error ? heroError.message : "Failed to load data"}
-      </div>
+      <ErrorState
+        title="Couldn't load hero section"
+        error={heroError}
+        onRetry={() => refetchHero()}
+        retrying={isHeroFetching}
+      />
     );
   }
 
